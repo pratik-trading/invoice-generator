@@ -6,6 +6,7 @@ import Details from './Details'
 import { todayDDMMYYYY, fyOfDate, fetchNextInvoiceNo } from './scrapTradeSync'
 
 const DRAFT_KEY = 'invoice-draft-v1'
+const DEFAULT_GST_RATE = 9   // % each for CGST and SGST (used when nothing / something invalid is typed)
 
 const loadDraft = () => {
   try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null') } catch { return null }
@@ -26,6 +27,12 @@ function App() {
 
   // Checkmark: must be ticked for the sale to be added to ScrapTrade when the PDF is generated
   const [saveToScrapTrade, setSaveToScrapTrade] = useState(true)
+
+  // GST rate (% each for CGST and SGST). Kept as text so it can be typed freely; falls back to the default if empty/invalid
+  const [gstRateText, setGstRateText] = useState(String(DEFAULT_GST_RATE))
+  const gstNum = Number(gstRateText)
+  const gstValid = gstRateText.trim() !== '' && Number.isFinite(gstNum) && gstNum >= 0 && gstNum <= 50
+  const gstRate = gstValid ? gstNum : DEFAULT_GST_RATE
 
   const [totalQuantity, setTotalQuantity] = useState(0)
   const [amount, setAmount] = useState(0)
@@ -118,7 +125,7 @@ function App() {
 
     const totalAmt = productDetailsArray.reduce((sum, p) => sum + p.amount, 0)
     const totalQty = productDetailsArray.reduce((sum, p) => sum + Number(p.quantity), 0)
-    const gst = Number((9 * totalAmt / 100).toFixed(1))
+    const gst = Number((gstRate * totalAmt / 100).toFixed(1))   // CGST = SGST = gstRate % of amount
     const sub = Number((totalAmt + gst * 2).toFixed(1))
     const rounded = Math.round(sub)
     const ro = Number((rounded - sub).toFixed(2))
@@ -135,7 +142,7 @@ function App() {
       converterOptions: { currency: true, ignoreDecimal: false },
     });
     setAmountInWords(toWords.convert(rounded, { currency: true }).toUpperCase())
-  }, [productDetailsArray])
+  }, [productDetailsArray, gstRate])
 
   return (
     <div>
@@ -152,6 +159,18 @@ function App() {
         >
           + New Invoice
         </button>
+      </div>
+
+      <div className="flex items-center gap-3 px-1 pt-3 text-sm">
+        <label htmlFor="gst-rate" className="text-gray-700 font-medium">CGST / SGST rate (% each)</label>
+        <input
+          id="gst-rate"
+          type="number" inputMode="decimal" min="0" max="50" step="0.01"
+          value={gstRateText}
+          onChange={e => setGstRateText(e.target.value)}
+          className="w-24 border border-gray-300 rounded-lg px-2 py-1 text-right bg-white"
+        />
+        {!gstValid && <span className="text-xs text-red-600">Enter 0 to 50. Using {DEFAULT_GST_RATE}% for now.</span>}
       </div>
 
       <Details
@@ -177,6 +196,7 @@ function App() {
         totalQuantity={totalQuantity}
         amount={amount}
         GST={GST}
+        gstRate={gstRate}
         subTotal={subTotal}
         RO={RO}
         grandTotal={grandTotal}

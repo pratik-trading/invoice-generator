@@ -8,7 +8,7 @@ const WHATSAPP_NUMBER = String(import.meta.env.VITE_WHATSAPP_NUMBER || '').repla
 // From this amount an e-way bill is needed (and the two PDFs are merged by hand), so no WhatsApp send
 const WHATSAPP_LIMIT = 100000;
 
-export function InvoiceComponent({ invoiceNo, fy, date, vehicleNo, receiverName, receiverAddress, receiverGST, totalQuantity, amount, GST, subTotal, RO, grandTotal, amountInWords, productDetailsArray, saveToScrapTrade, setSaveToScrapTrade }) {
+export function InvoiceComponent({ invoiceNo, fy, date, vehicleNo, receiverName, receiverAddress, receiverGST, totalQuantity, amount, GST, gstRate = 9, subTotal, RO, grandTotal, amountInWords, productDetailsArray, saveToScrapTrade, setSaveToScrapTrade }) {
 
   const TextStyle = {
     fontFamily: '"Times New Roman", Times, serif'
@@ -256,8 +256,8 @@ export function InvoiceComponent({ invoiceNo, fy, date, vehicleNo, receiverName,
                 </strong>
               </div>
               <div>
-                <div className="flex border-b-2 border-black"><div className="px-2 pb-2 flex-1 justify-end">Add.:CGST</div><div className="px-2 pb-2 w-20 text-right">9.00%</div><div className="px-2 pb-2 border-l-2 border-black w-38.5 text-right">{GST}</div></div>
-                <div className="flex border-b-2 border-black"><div className="px-2 pb-2 flex-1">Add.:SGST</div><div className="px-2 pb-2 w-20 text-right">9.00%</div><div className="px-2 pb-2 border-l-2 border-black w-38.5 text-right">{GST}</div></div>
+                <div className="flex border-b-2 border-black"><div className="px-2 pb-2 flex-1 justify-end">Add.:CGST</div><div className="px-2 pb-2 w-20 text-right">{Number(gstRate).toFixed(2)}%</div><div className="px-2 pb-2 border-l-2 border-black w-38.5 text-right">{GST}</div></div>
+                <div className="flex border-b-2 border-black"><div className="px-2 pb-2 flex-1">Add.:SGST</div><div className="px-2 pb-2 w-20 text-right">{Number(gstRate).toFixed(2)}%</div><div className="px-2 pb-2 border-l-2 border-black w-38.5 text-right">{GST}</div></div>
                 <div className="flex border-b-2 border-black"><div className="px-2 pb-2 flex-1">SUB.TOTAL</div><div className="px-2 pb-2 w-20"></div><div className="px-2 pb-2 border-l-2 border-black w-38.5 text-right">{subTotal}</div></div>
                 <div className="flex border-b-2 border-black"><div className="px-2 pb-2 flex-1">R.O</div><div className="px-2 pb-2 w-20"></div><div className="px-2 pb-2 border-l-2 border-black w-38.5 text-right">{RO}</div></div>
                 <div className="flex"><div className="px-2 pb-2 flex-1">GRAND TOTAL</div><div className="px-2 pb-2 border-l-2 border-black w-38.5 text-right font-bold">{grandTotal}</div></div>
