@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useParties, ddmmyyyyToISO } from "./scrapTradeSync";
+import { MATERIALS, normalizeMaterial } from "./materials";
 
 const Details = ({
   invoiceNo, setInvoiceNo, invoiceNoStatus, onAutoInvoiceNo, fy,
@@ -39,7 +40,7 @@ const Details = ({
     const amt = Number(quantity) * Number(Rate);
     const newProduct = {
       id: Date.now(),
-      productName,
+      productName: normalizeMaterial(productName),
       HSN,
       quantity,
       Rate,
@@ -202,12 +203,17 @@ const Details = ({
             <input
               type="text"
               value={productName}
+              list="material-list"
               onChange={(e) => setProductName(e.target.value)}
+              onBlur={() => setProductName(p => normalizeMaterial(p))}
               placeholder="Enter Product Name"
               className="w-full border border-gray-300 rounded-lg p-2 sm:p-2.5 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
 
+          <datalist id="material-list">
+            {MATERIALS.map(m => <option key={m} value={m} />)}
+          </datalist>
           <div>
             <label className="block text-gray-700 font-medium mb-1">HSN</label>
             <input
